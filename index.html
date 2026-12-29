@@ -1,0 +1,85 @@
+# drak_.ai
+Website AI DRAK AI powered by Groq. Visibility
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRAK AI</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 24px auto; padding: 0 16px; }
+    #chat { border: 1px solid #ccc; padding: 12px; height: 340px; overflow-y: auto; margin-bottom: 12px; }
+    .msg { margin-bottom: 10px; }
+    .user { font-weight: bold; }
+    input, button { padding: 8px; font-size: 14px; }
+    #keyInput { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    #promptInput { width: calc(100% - 84px); }
+  </style>
+</head>
+<body>
+  <h2>DRAK AI</h2>
+  <input id="keyInput" type="password" placeholder="Masukkan Groq API Key (gsk_...)" />
+  <div id="chat"></div>
+  <input id="promptInput" type="text" placeholder="Tulis pesan..." />
+  <button id="sendBtn" type="button">Kirim</button>
+
+  <script>
+    const chatEl = document.getElementById("chat");
+    const keyEl = document.getElementById("keyInput");
+    const promptEl = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function appendMsg(sender, text) {
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.innerHTML = `<span class="${sender === "Kamu" ? "user" : ""}">${sender}:</span> ${text}`;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const apiKey = keyEl.value.trim();
+      const prompt = promptEl.value.trim();
+      if (!apiKey) {
+        appendMsg("Sistem", "Masukkan Groq API Key terlebih dahulu.");
+        return;
+      }
+      if (!prompt) return;
+
+      appendMsg("Kamu", prompt);
+      promptEl.value = "";
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          appendMsg("Error", data.error?.message || "Gagal menghubungi Groq API.");
+        } else {
+          const reply = data.choices?.[0]?.message?.content || "(Tidak ada balasan)";
+          appendMsg("DRAK AI", reply);
+        }
+      } catch (err) {
+        appendMsg("Error", "Terjadi kesalahan jaringan saat memanggil API.");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    promptEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
