@@ -1,85 +1,113 @@
-# drak_.ai
-Website AI DRAK AI powered by Groq. Visibility
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DRAK AI</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 700px; margin: 24px auto; padding: 0 16px; }
-    #chat { border: 1px solid #ccc; padding: 12px; height: 340px; overflow-y: auto; margin-bottom: 12px; }
-    .msg { margin-bottom: 10px; }
-    .user { font-weight: bold; }
-    input, button { padding: 8px; font-size: 14px; }
-    #keyInput { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
-    #promptInput { width: calc(100% - 84px); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>DRAK AI</title>
+<style>
+:root{--ink:#172033;--muted:#718096;--line:#e7ebf2;--accent:#6558e8;--soft:#f4f3ff;--bg:#f7f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.app{max-width:900px;margin:auto;min-height:100dvh;background:#fff;display:flex;flex-direction:column}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(12px);z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#786df5,#4b3bc9);color:white;display:grid;place-items:center;font-size:21px;box-shadow:0 5px 14px #6558e833}
+.status{font-size:11px;color:#16865a;background:#eaf8f1;border-radius:30px;padding:5px 9px;font-weight:700}
+main{flex:1;padding:26px 18px 18px;display:flex;flex-direction:column}
+.welcome{text-align:center;margin:28px auto 25px;max-width:560px}.welcome .spark{font-size:34px}.welcome h1{font-size:28px;margin:8px 0 5px;letter-spacing:-.7px}.welcome p{color:var(--muted);margin:0}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:590px;width:100%;margin:0 auto 20px}
+.suggestion{border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;background:white;color:var(--ink);font:inherit;cursor:pointer}.suggestion b{display:block;font-size:13px}.suggestion span{font-size:12px;color:var(--muted)}
+#chat{width:100%;max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-bottom:18px}
+.msg{display:flex;gap:10px;align-items:flex-start}.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:12px}.msg.user{flex-direction:row-reverse}.msg.user .avatar{background:#e9edff;color:#4053b9}.bubble{max-width:min(85%,620px);padding:11px 14px;border-radius:15px;background:#f5f6fa;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user .bubble{background:#6558e8;color:white;border-bottom-right-radius:5px}.msg.ai .bubble{border-bottom-left-radius:5px}
+.composer-wrap{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 20%);padding:18px 16px 12px}
+.composer{max-width:700px;margin:auto;border:1px solid #dfe3ec;border-radius:19px;padding:9px;display:flex;gap:8px;align-items:flex-end;box-shadow:0 8px 28px #1b25400b}
+textarea{border:0;outline:0;resize:none;flex:1;min-height:42px;max-height:140px;padding:10px 8px;font:inherit;color:var(--ink);background:transparent}
+.send{border:0;border-radius:13px;width:42px;height:42px;background:var(--accent);color:white;font-size:19px;cursor:pointer}.send:disabled{opacity:.5}
+.foot{text-align:center;color:#9aa3b2;font-size:11px;margin-top:9px}
+.settings{border:1px solid var(--line);background:white;border-radius:12px;padding:8px 11px;color:#586174;font-weight:600;cursor:pointer}
+dialog{border:0;border-radius:18px;width:min(92%,460px);padding:22px;box-shadow:0 20px 70px #10182b33}dialog::backdrop{background:#18203366}dialog h2{margin:0 0 8px}dialog p{color:var(--muted);font-size:13px}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit} .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.actions button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#f0f1f5;color:#4b5563}
+@media(min-width:700px){main{padding-top:40px}.welcome{margin-top:45px}.app{box-shadow:0 0 45px #1820330a}}
+</style>
 </head>
 <body>
-  <h2>DRAK AI</h2>
-  <input id="keyInput" type="password" placeholder="Masukkan Groq API Key (gsk_...)" />
-  <div id="chat"></div>
-  <input id="promptInput" type="text" placeholder="Tulis pesan..." />
-  <button id="sendBtn" type="button">Kirim</button>
-
-  <script>
-    const chatEl = document.getElementById("chat");
-    const keyEl = document.getElementById("keyInput");
-    const promptEl = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-
-    function appendMsg(sender, text) {
-      const div = document.createElement("div");
-      div.className = "msg";
-      div.innerHTML = `<span class="${sender === "Kamu" ? "user" : ""}">${sender}:</span> ${text}`;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-    }
-
-    async function sendMessage() {
-      const apiKey = keyEl.value.trim();
-      const prompt = promptEl.value.trim();
-      if (!apiKey) {
-        appendMsg("Sistem", "Masukkan Groq API Key terlebih dahulu.");
-        return;
-      }
-      if (!prompt) return;
-
-      appendMsg("Kamu", prompt);
-      promptEl.value = "";
-      sendBtn.disabled = true;
-
-      try {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: [{ role: "user", content: prompt }]
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          appendMsg("Error", data.error?.message || "Gagal menghubungi Groq API.");
-        } else {
-          const reply = data.choices?.[0]?.message?.content || "(Tidak ada balasan)";
-          appendMsg("DRAK AI", reply);
-        }
-      } catch (err) {
-        appendMsg("Error", "Terjadi kesalahan jaringan saat memanggil API.");
-      } finally {
-        sendBtn.disabled = false;
-      }
-    }
-
-    sendBtn.addEventListener("click", sendMessage);
-    promptEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-  </script>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">✦</div><span>DRAK AI</span></div>
+  <div style="display:flex;align-items:center;gap:9px"><span class="status">SIAP</span><button class="settings" id="settingsBtn">⚙ Pengaturan</button></div>
+</header>
+<main>
+  <section class="welcome" id="welcome">
+    <div class="spark">✦</div><h1>Ada yang bisa DRAK bantu?</h1>
+    <p>Tanyakan apa saja, cari ide, atau minta bantuan membuat sesuatu.</p>
+  </section>
+  <section class="suggestions" id="suggestions">
+    <button class="suggestion" data-prompt="Jelaskan suatu topik dengan sederhana."><b>📚 Belajar sesuatu</b><span>Penjelasan yang mudah dipahami</span></button>
+    <button class="suggestion" data-prompt="Bantu saya mencari ide kreatif untuk proyek baru."><b>💡 Cari ide</b><span>Temukan inspirasi baru</span></button>
+    <button class="suggestion" data-prompt="Bantu saya menulis sebuah cerita pendek yang menarik."><b>✍️ Menulis</b><span>Cerita, teks, dan tulisan</span></button>
+    <button class="suggestion" data-prompt="Buatkan contoh kode HTML sederhana dan jelaskan cara kerjanya."><b>💻 Coding</b><span>Bantuan membuat kode</span></button>
+  </section>
+  <section id="chat" aria-live="polite"></section>
+</main>
+<div class="composer-wrap">
+  <form class="composer" id="chatForm">
+    <textarea id="prompt" rows="1" placeholder="Ketik pesan untuk DRAK AI..." aria-label="Pesan"></textarea>
+    <button class="send" id="sendBtn" aria-label="Kirim">➤</button>
+  </form>
+  <div class="foot">DRAK AI dapat membuat kesalahan. Periksa informasi penting.</div>
+</div>
+</div>
+<dialog id="settingsDialog">
+  <h2>Hubungkan DRAK AI</h2>
+  <p>Untuk menghasilkan jawaban AI sungguhan, website ini perlu terhubung ke server AI milikmu. Masukkan alamat backend yang kompatibel di bawah.</p>
+  <label for="endpoint">Alamat backend</label>
+  <input id="endpoint" type="url" placeholder="https://server-kamu.example/api/chat">
+  <p>Endpoint harus menerima POST JSON <code>{"messages":[{"role":"user","content":"..."}]}</code> dan mengembalikan JSON <code>{"reply":"..."}</code>. Jangan memasukkan API key rahasia langsung ke file HTML.</p>
+  <div class="actions"><button class="secondary" id="cancelSettings">Tutup</button><button class="primary" id="saveSettings">Simpan</button></div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s);
+const chat=$('#chat'), promptBox=$('#prompt'), sendBtn=$('#sendBtn');
+const dialog=$('#settingsDialog'), endpointInput=$('#endpoint');
+let history=[];
+let endpoint=localStorage.getItem('drak_endpoint')||'';
+endpointInput.value=endpoint;
+function addMessage(role,text){
+  const row=document.createElement('div'); row.className='msg '+(role==='user'?'user':'ai');
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'K':'D';
+  const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;
+  row.append(avatar,bubble);chat.append(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});return bubble;
+}
+function resize(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,140)+'px'}
+promptBox.addEventListener('input',resize);
+async function send(text){
+  text=(text||promptBox.value).trim();if(!text||sendBtn.disabled)return;
+  $('#welcome').style.display='none';$('#suggestions').style.display='none';
+  promptBox.value='';resize();addMessage('user',text);history.push({role:'user',content:text});
+  const waiting=addMessage('assistant','DRAK AI sedang berpikir…');
+  sendBtn.disabled=true;
+  if(!endpoint){
+    waiting.textContent='Website sudah siap, tetapi belum terhubung ke mesin AI. Buka ⚙ Pengaturan dan masukkan alamat server AI (backend) agar DRAK AI bisa menjawab sungguhan. File HTML saja tidak dapat menyimpan API key dengan aman.';
+    sendBtn.disabled=false;return;
+  }
+  try{
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+    if(!response.ok)throw new Error('Server memberi status '+response.status);
+    const data=await response.json();
+    const answer=data.reply||data.message||data.choices?.[0]?.message?.content;
+    if(!answer)throw new Error('Format jawaban server tidak dikenali.');
+    waiting.textContent=answer;history.push({role:'assistant',content:answer});
+  }catch(err){
+    waiting.textContent='Belum bisa tersambung ke server AI. Periksa alamat backend dan koneksi internet. ('+err.message+')';
+    history.pop();
+  }finally{sendBtn.disabled=false;promptBox.focus()}
+}
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();send()});
+document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+$('#settingsBtn').addEventListener('click',()=>dialog.showModal());
+$('#cancelSettings').addEventListener('click',()=>dialog.close());
+$('#saveSettings').addEventListener('click',()=>{
+  endpoint=endpointInput.value.trim();localStorage.setItem('drak_endpoint',endpoint);dialog.close();
+  addMessage('assistant',endpoint?'Alamat backend disimpan. Silakan kirim pesan untuk mencoba koneksi AI.':'Alamat backend dikosongkan. Hubungkan server AI untuk mendapatkan jawaban sungguhan.');
+});
+</script>
 </body>
 </html>
